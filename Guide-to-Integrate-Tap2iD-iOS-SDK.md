@@ -10,10 +10,6 @@ The Tap2iD SDK complies with the ISO/IEC 18013-5:2021 standard, facilitating dig
 - **Dependencies**: Xcode 15.0 or later
 - **Hardware Requirements**: iPhone 11 or newer with NFC enabled
 
-## License Management
-
-For details on license management, visit [CredenceID License Management](https://credenceid.atlassian.net/wiki/x/BIBWG).
-
 ## Installation
 
 ### Swift Package Manager
