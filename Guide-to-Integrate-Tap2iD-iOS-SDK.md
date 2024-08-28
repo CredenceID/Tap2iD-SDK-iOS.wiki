@@ -1,1 +1,0 @@
-Guide to Integrate Tap2iD iOS SDK
