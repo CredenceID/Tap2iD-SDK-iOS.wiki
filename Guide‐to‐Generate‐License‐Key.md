@@ -18,10 +18,10 @@
 **Step 5: Start the Key Generation Process**
 <br>In the _SDK Key Management_ tab, click on _Generate Key_ to begin the key generation process
 
-**Step 6: Enter Package Name**
-<br> - _App Package Name_: Ensure it matches the package name used in your app
-<br> - Only unique package names will be accepted
-<br> - Two apps with same pacakge name under one account are not accepted
+**Step 6: Enter Bundle Identifier / Package Name**
+<br> - _App Bundle Identifier_: Ensure it matches the bundle identifier used in your app
+<br> - Only unique bundle identifiers / package names will be accepted
+<br> - Two apps with same bundle identifier / package name under one account are not accepted
 
 ![Generate key popup](https://github.com/user-attachments/assets/076b89ac-c09e-4aa5-afe0-27de9fadc957)
 
