@@ -90,22 +90,22 @@ To request NFC permissions, you need to update your `Info.plist` file. Add the f
 Here is an example of how to use the Tap2iD Verify SDK:
 
 ```swift
+
+import Tap2iDVerifierSDK
+
 class TestSDK {
     
-    func initSDK() throws {
-        let sdkConfig = CoreSdkConfig(apiKey: "000000001067")
-        Tap2iDVerifySDK.shared.initSdk(config: sdkConfig) { error in
-            if let error = error {
-                print(error)
-                return
-            }
+    func initSDK(apiKey: String, result: @escaping (String?,String?) -> Void) {
+        let sdkConfig = CoreSdkConfig(apiKey: apiKey)
+        Tap2iDVerifySDK.shared.initSdk(config: sdkConfig) { (error, message) in
+            result(error, message)
         }
     }
 
-    func startQrEngagement(capturedQr: String) {
+    func startQrEngagement(capturedQr: String, result: @escaping (Error?) -> Void) {
         let error = Tap2iDVerifySDK.shared.verifyMdoc(engagementConfig: .qrCode(capturedQr), delegate: self)
         if let error = error {
-            print(error)
+            result(error)
         }
     }
 }
@@ -113,19 +113,19 @@ class TestSDK {
 extension TestSDK: Tap2iDVerifySDKDelegate {
     
     func onVerificationStageStarted(stage: VerificationStage) {
-        print(stage)
+        // onVerificationStageStarted
     }
     
-    func onVerificationStageError(stage: VerificationStage, error: Error) {
-        print(stage, error)
+    func onVerificationStageError(stage: VerificationStage?, error: CoreCredenceErrorStruct?) {
+        //onVerificationStageError
     }
     
     func onVerificationStageCompleted(stage: VerificationStage) {
-        print(stage)
+        //onVerificationStageCompleted
     }
     
-    func onVerificationCompleted(result: MdlAttributes, validationResult: ValidationResult) {
-        print(result, validationResult)
+    func onVerificationCompleted(result: MdlAttributes, validationResult: [CoreCredenceErrorStruct]) {
+        //onVerificationCompleted
     }
 }
 
