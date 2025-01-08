@@ -10,7 +10,7 @@ The `CoreTap2iDVerifySDK` protocol defines the core functionalities of the Tap2i
 
   Initializes the SDK with the provided configuration.
 
-- **`func verifyMdoc(engagementConfig: EngagementConfig, delegate: Tap2iDVerifySDKDelegate?) -> Error?`**
+- **`func verifyMdoc(engagementConfig: EngagementConfig, delegate: Tap2iDVerifySDKDelegate?, readerDelegate: NfcExternalReaderDelegate? = nil) -> Error?`**
 
   Verifies the mobile driver's license (mDL) using the specified engagement configuration.
 
@@ -20,15 +20,15 @@ The `CoreSdkConfig` represents the configuration settings for the Core SDK.
 
 - **Properties**:
   - `apiKey: String` - Your API key for accessing the SDK.
-  - `enableLogging: Bool` - A flag to enable or disable logging.
 
 ## EngagementConfig
 
 The `EngagementConfig` defines the methods for mDL verification.
 
 - **Cases**:
-  - `nfc` - Engagement via NFC.
+  - `nfc` - Engagement via native NFC.
   - `qrCode(String)` - Engagement via a QR code.
+  - `nfcExternalReader` - NFC engagement with external NFC reader connected via cable.
 
 ## Tap2iDVerifySDKDelegate
 
@@ -51,3 +51,25 @@ The `Tap2iDVerifySDKDelegate` protocol defines delegate methods for handling ver
 - **`func onVerificationCompleted(result: MdlAttributes, validationResult: ValidationResult)`**
 
   Called when the verification process is completed with the final result.
+
+## NfcExternalReaderDelegate
+
+The `NfcExternalReaderDelegate` protocol defines methods for handling NFC reader and smart card events.
+
+### Methods
+
+- **`func didDetectReader()`**
+
+  Called when NFC reader (slots) are detected.
+
+- **`func didDisconnectFromReader()`**
+
+  Called when the NFC reader is disconnected.
+
+- **`func didDetectSmartCard()`**
+
+  Called when a valid smart card is detected in a slot.
+
+- **`func didDisconnectFromSmartCard()`**
+
+  Called when the smart card is disconnected.
