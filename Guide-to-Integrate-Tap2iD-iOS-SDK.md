@@ -94,38 +94,108 @@ Here is an example of how to use the Tap2iD Verify SDK:
 import Tap2iDVerifierSDK
 
 class TestSDK {
-    
-    func initSDK(apiKey: String, result: @escaping (String?,String?) -> Void) {
+
+    // Initializes the SDK with the provided API key and returns any error or message via the result closure
+    func initSDK(apiKey: String, result: @escaping (String?, String?) -> Void) {
+        // Create the configuration object using the provided API key
         let sdkConfig = CoreSdkConfig(apiKey: apiKey)
+        
+        // Initialize the SDK with the configuration and handle any error or message returned
         Tap2iDVerifySDK.shared.initSdk(config: sdkConfig) { (error, message) in
+            // Execute the result closure with the error or message
             result(error, message)
         }
     }
 
+    // Starts the QR code engagement flow and returns any error via the result closure
     func startQrEngagement(capturedQr: String, result: @escaping (Error?) -> Void) {
+        // Begin the verification process using the captured QR code
         let error = Tap2iDVerifySDK.shared.verifyMdoc(engagementConfig: .qrCode(capturedQr), delegate: self)
+        
+        // If there's an error, pass it back via the result closure
+        if let error = error {
+            result(error)
+        }
+    }
+
+    // Starts the NFC engagement flow using native NFC functionality
+    func startNativeNfcEngagement(result: @escaping (Error?) -> Void) {
+        // Begin the NFC verification process
+        let error = Tap2iDVerifySDK.shared.verifyMdoc(engagementConfig: .nfc, delegate: self)
+        
+        // If there's an error, pass it back via the result closure
+        if let error = error {
+            result(error)
+        }
+    }
+
+    // Starts the external NFC reader engagement flow and returns any error via the result closure
+    func startExternalNfcReaderEngagement(result: @escaping (Error?) -> Void) {
+        // Begin the NFC verification process with an external NFC reader
+        let error = Tap2iDVerifySDK.shared.verifyMdoc(engagementConfig: .nfcExternalReader, delegate: self, readerDelegate: self)
+        
+        // If there's an error, pass it back via the result closure
         if let error = error {
             result(error)
         }
     }
 }
 
+// MARK: - Tap2iDVerifySDKDelegate Extension
+// This extension implements the Tap2iDVerifySDKDelegate protocol to handle the verification process
 extension TestSDK: Tap2iDVerifySDKDelegate {
-    
+
+    // Called when a verification stage starts
     func onVerificationStageStarted(stage: VerificationStage) {
-        // onVerificationStageStarted
+        // Placeholder for handling when the verification stage starts
+        // You can add logic for logging, UI updates, etc.
     }
-    
+
+    // Called when an error occurs during a verification stage
     func onVerificationStageError(stage: VerificationStage?, error: CoreCredenceErrorStruct?) {
-        //onVerificationStageError
+        // Placeholder for handling verification stage errors
+        // You can add error handling logic here
     }
-    
+
+    // Called when a verification stage is completed successfully
     func onVerificationStageCompleted(stage: VerificationStage) {
-        //onVerificationStageCompleted
+        // Placeholder for handling when a verification stage completes
+        // You can add logic for UI updates, etc.
     }
-    
+
+    // Called when the verification process is completed
     func onVerificationCompleted(result: MdlAttributes, validationResult: [CoreCredenceErrorStruct]) {
-        //onVerificationCompleted
+        // Placeholder for handling when the verification is completed
+        // You can access the result (MdlAttributes) and validationResult (errors) for processing
+    }
+}
+
+// MARK: - NfcExternalReaderDelegate Extension
+// This extension implements the NfcExternalReaderDelegate protocol to handle NFC reader events
+extension TestSDK: NfcExternalReaderDelegate {
+    
+    // Called when NFC readers are detected
+    func didDetectReaders() {
+        // Placeholder for handling when NFC readers are detected
+        // You can add logic for UI updates or reader selection
+    }
+
+    // Called when the connection to an NFC reader is disconnected
+    func didDisconnectFromReader() {
+        // Placeholder for handling when the NFC reader is disconnected
+        // You can add logic for UI updates, disconnection handling, etc.
+    }
+
+    // Called when a smart card is detected by the external NFC reader
+    func didDetectSmartCard() {
+        // Placeholder for handling when a smart card is detected
+        // You can add logic for processing or UI updates
+    }
+
+    // Called when the smart card is disconnected
+    func didDisconnectFromSmartCard() {
+        // Placeholder for handling when the smart card is disconnected
+        // You can add logic for cleanup, UI updates, etc.
     }
 }
 
