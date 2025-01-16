@@ -96,14 +96,14 @@ import Tap2iDVerifierSDK
 class TestSDK {
 
     // Initializes the SDK with the provided API key and returns any error or message via the result closure
-    func initSDK(apiKey: String, result: @escaping (String?, String?) -> Void) {
+    func initSDK(apiKey: String, result: @escaping (String?, String?, String?) -> Void) {
         // Create the configuration object using the provided API key
         let sdkConfig = CoreSdkConfig(apiKey: apiKey)
-        
+
         // Initialize the SDK with the configuration and handle any error or message returned
-        Tap2iDVerifySDK.shared.initSdk(config: sdkConfig) { (error, message) in
+        Tap2iDVerifySDK.shared.initSdk(config: sdkConfig) { (error, message, profile) in
             // Execute the result closure with the error or message
-            result(error, message)
+            result(error, message, profile)
         }
     }
 
