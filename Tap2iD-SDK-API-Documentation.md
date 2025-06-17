@@ -52,6 +52,78 @@ The `Tap2iDVerifySDKDelegate` protocol defines delegate methods for handling ver
 
   Called when the verification process is completed with the final result.
 
+```
+class ValidationResult(
+    val isIssuerSignedAuthenticated: Boolean,
+    val isDeviceSignedAuthenticated: Boolean,
+    val issuerInfo : String,
+    val isIssuerVerified : Boolean,
+    val isMsoSigned : Boolean,
+    val validationErrors: MutableSet<Throwable>? = mutableSetOf<Throwable>(),
+)
+```
+
+- isIssuerSignedAuthenticated – Confirms data integrity using issuer-signed authentication
+- isDeviceSignedAuthenticated – Validates mDoc authentication using device-signed data
+- issuerInfo – Displays issuer details for transparency 
+- isIssuerVerified – Performs a trusted issuer check against known issuing authorities
+- isMsoSigned – Verifies mDL certificate validity through MSO signature validation
+- validationErrors – Returns detailed validation errors (Certificate Validation, Attribute Validation..etc)
+
+```
+public class MdlAttributes {
+    public var firstName: String?
+    public var lastName: String?
+    public var birthDate: String?
+    public var issueDate: String?
+    public var expiryDate: String?
+    public var documentNumber: String?
+    public var portrait: String?
+    public var sex: String?
+    public var eyeColor: String?
+    public var residentAddress: String?
+    public var issuingCountry: String?
+    public var issuingAuthority: String?
+    public var unDistinguishingSign: String?
+    public var administrativeNumber: String?
+    public var height: String?
+    public var weight: String?
+    public var hairColor: String?
+    public var birthPlace: String?
+    public var portraitCaptureDate: String?
+    public var ageInYears: String?
+    public var ageBirthYear: String?
+    public var ageOverNN: Bool?
+    public var ageOver18: Bool?
+    public var ageOver21: Bool?
+    public var issuingJurisdiction: String?
+    public var nationality: String?
+    public var residentCity: String?
+    public var residentState: String?
+    public var residentPostalCode: String?
+    public var residentCountry: String?
+    public var biometricTemplateXX: String?
+    public var familyNameNationalCharacter: String?
+    public var givenNameNationalCharacter: String?
+    public var signatureUsualMark: String?
+    public var organizationName: String?
+    public var drivingPrivileges: [CredDrivingPrivilege]?
+
+}
+
+public struct CredDrivingPrivilege {
+    public var codes: [CredDrivingPrivilegeCodes] = []
+    public var expiryDate: String?
+    public var issueDate: String?
+    public var vehicleCategoryCode: String?
+}
+
+public struct CredDrivingPrivilegeCodes {
+    public var code: String?
+    public var sign: String?
+    public var value: String?
+}
+```
 ## NfcExternalReaderDelegate
 
 The `NfcExternalReaderDelegate` protocol defines methods for handling NFC reader and smart card events.
