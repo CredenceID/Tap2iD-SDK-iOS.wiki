@@ -53,14 +53,14 @@ The `Tap2iDVerifySDKDelegate` protocol defines delegate methods for handling ver
   Called when the verification process is completed with the final result.
 
 ```
-class ValidationResult(
-    val isIssuerSignedAuthenticated: Boolean,
-    val isDeviceSignedAuthenticated: Boolean,
-    val issuerInfo : String,
-    val isIssuerVerified : Boolean,
-    val isMsoSigned : Boolean,
-    val validationErrors: MutableSet<Throwable>? = mutableSetOf<Throwable>(),
-)
+public struct ValidationResult {
+    public let isIssuerSignedAuthenticated: Bool
+    public let isDeviceSignedAuthenticated: Bool
+    public let issuerInfo: String
+    public let isIssuerVerified: Bool
+    public let isMsoSigned: Bool
+    public let validationErrors: [CoreCredenceErrorStruct]
+}
 ```
 
 - isIssuerSignedAuthenticated – Confirms data integrity using issuer-signed authentication
