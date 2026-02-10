@@ -2,13 +2,17 @@
 
 ## Overview
 
-The Tap2iD SDK complies with the ISO/IEC 18013-5:2021 standard, facilitating digital representation for mobile-based credentials, including mobile driver's licenses (mDL). 
+The Tap2iD SDK complies with the ISO/IEC 18013-5:2021 standard, facilitating digital representation for mobile-based credentials, including mobile driver's licenses (mDL).
+
+---
 
 ## System Requirements
 
-- **Supported iOS Versions**: iOS 17.0 and later
-- **Dependencies**: Xcode 15.0 or later
-- **Hardware Requirements**: iPhone 11 or newer with NFC enabled
+- **Supported iOS Versions**: iOS 17.0 and later  
+- **Dependencies**: Xcode 15.0 or later  
+- **Hardware Requirements**: iPhone 11 or newer with NFC enabled  
+
+---
 
 ## Installation
 
@@ -19,58 +23,59 @@ To add the Tap2iD SDK to your Xcode project using Swift Package Manager:
 1. **Open Xcode**: Launch your project in Xcode.
 2. **Add Package Dependency**:
    - Go to `File > Swift Packages > Add Package Dependency`.
-   - Enter `https://github.com/CredenceID/Tap2iD-VerifierSDK-iOS.git` in the repository URL field.
+   - Enter  
+     ```
+     https://github.com/CredenceID/Tap2iD-VerifierSDK-iOS.git
+     ```
 3. **Specify Version**:
-   - Choose "Up to Next Major" and specify `X.X.X` as the earliest version.
+   - Choose **Up to Next Major** and specify `X.X.X` as the earliest version.
 4. **Add to Target**:
-   - Select "Tap2iD-VerifierSDK-iOS" when Xcode resolves the version and add it to your app target.
+   - Select **Tap2iD-VerifierSDK-iOS** and add it to your app target.
 
-For troubleshooting, refer to Apple's [Adding Package Dependencies to Your App](https://developer.apple.com/library/archive/documentation/Xcode/Adding_Package_Dependencies_to_Your_App/) guide.
+For troubleshooting, refer to Apple’s *Adding Package Dependencies to Your App* documentation.
+
+---
 
 ## Enabling BLE and NFC Support
 
 ### Bluetooth Support
 
-1. **Open `Info.plist`**:
-   - Locate and open the `Info.plist` file in your Xcode project.
+1. **Open `Info.plist`**
+2. **Add Bluetooth Usage Description Keys**
 
-2. **Add Bluetooth Usage Description Keys**:
-   Include the following keys to request Bluetooth permissions:
+```xml
+<key>NSBluetoothAlwaysUsageDescription</key>
+<string>Your app requires Bluetooth access to connect to nearby devices even in the background.</string>
 
-   ```xml
-   <key>NSBluetoothAlwaysUsageDescription</key>
-   <string>Your app requires Bluetooth access to connect to nearby devices even in the background.</string>
-   
-   <key>NSBluetoothPeripheralUsageDescription</key>
-   <string>Your app needs to advertise and communicate with other Bluetooth devices.</string>
-   
-   <key>NSBluetoothWhenInUseUsageDescription</key>
-   <string>Your app requires Bluetooth access to connect to nearby devices while in use.</string>
+<key>NSBluetoothPeripheralUsageDescription</key>
+<string>Your app needs to advertise and communicate with other Bluetooth devices.</string>
 
+<key>NSBluetoothWhenInUseUsageDescription</key>
+<string>Your app requires Bluetooth access to connect to nearby devices while in use.</string>
+```
+
+---
 
 # NFC Support
 
-NFC support has been detailed separately to ensure clarity and focus on each individual technology's configuration. Below are the steps to enable NFC support for the Tap2iD Verifier-SDK.
+NFC support is detailed separately to ensure clarity and focus on configuration steps.
+
+---
 
 ## Enable NFC Capability
 
-1. **Select Your Project**:
-   - Open Xcode and select your project in the Project Navigator.
+1. Open Xcode and select your project  
+2. Select your app target  
+3. Go to **Signing & Capabilities**  
+4. Click **+** and add **Near Field Communication Tag Reading**
 
-2. **Choose Your Target**:
-   - In the Targets list, select your app target.
-
-3. **Add NFC Capability**:
-   - Go to the "Signing & Capabilities" tab.
-   - Click the "+" button and choose "Near Field Communication Tag Reading" from the list of available capabilities.
+---
 
 ## Modify `Info.plist`
 
-To request NFC permissions, you need to update your `Info.plist` file. Add the following entries to explain why your app needs NFC access:
-
 ```xml
 <key>NFCReaderUsageDescription</key>
-<string>YOUR_PRIVACY_DESCRIPTION</string>
+<string>Your app requires NFC access to read mobile identity documents.</string>
 
 <key>com.apple.developer.nfc.readersession.iso7816.select-identifiers</key>
 <array>
@@ -81,122 +86,143 @@ To request NFC permissions, you need to update your `Info.plist` file. Add the f
 <array>
     <string>12FC</string>
 </array>
-
 ```
 
+---
 
 ## Example Usage
 
-Here is an example of how to use the Tap2iD Verify SDK:
-
 ```swift
-
 import Tap2iDVerifierSDK
 
 class TestSDK {
 
-    // Initializes the SDK with the provided API key and returns any error or message via the result closure
-    func initSDK(apiKey: String, result: @escaping (String?, String?, String?) -> Void) {
-        // Create the configuration object using the provided API key
+    var delegate: Tap2iDVerifySDKDelegate?
+
+    func initSDK(
+        apiKey: String,
+        result: @escaping (String?, String?, String?) -> Void
+    ) {
         let sdkConfig = CoreSdkConfig(apiKey: apiKey)
 
-        // Initialize the SDK with the configuration and handle any error or message returned
-        Tap2iDVerifySDK.shared.initSdk(config: sdkConfig) { (error, message, profile) in
-            // Execute the result closure with the error or message
+        Tap2iDVerifySDK.shared.initSdk(config: sdkConfig) { error, message, profile in
             result(error, message, profile)
         }
     }
 
-    // Starts the QR code engagement flow and returns any error via the result closure
-    func startQrEngagement(capturedQr: String, result: @escaping (Error?) -> Void) {
-        // Begin the verification process using the captured QR code
-        let error = Tap2iDVerifySDK.shared.verifyMdoc(engagementConfig: .qrCode(capturedQr), delegate: self)
-        
-        // If there's an error, pass it back via the result closure
-        if let error = error {
+    func startQrEngagement(
+        capturedQr: String,
+        result: @escaping (Error?) -> Void
+    ) {
+        let error = Tap2iDVerifySDK.shared.verifyMdoc(
+            engagementConfig: .qrCode(capturedQr),
+            delegate: self
+        )
+
+        if let error {
             result(error)
         }
     }
 
-    // Starts the NFC engagement flow using native NFC functionality
-    func startNativeNfcEngagement(result: @escaping (Error?) -> Void) {
-        // Begin the NFC verification process
-        let error = Tap2iDVerifySDK.shared.verifyMdoc(engagementConfig: .nfc, delegate: self)
-        
-        // If there's an error, pass it back via the result closure
-        if let error = error {
+    func startPdfEngagement(
+        pdf417: String,
+        result: @escaping (Error?) -> Void
+    ) {
+        let error = Tap2iDVerifySDK.shared.verifyMdoc(
+            engagementConfig: .pdf417(pdf417),
+            delegate: self
+        )
+
+        if let error {
             result(error)
         }
     }
 
-    // Starts the external NFC reader engagement flow and returns any error via the result closure
-    func startExternalNfcReaderEngagement(result: @escaping (Error?) -> Void) {
-        // Begin the NFC verification process with an external NFC reader
-        let error = Tap2iDVerifySDK.shared.verifyMdoc(engagementConfig: .nfcExternalReader, delegate: self, readerDelegate: self)
-        
-        // If there's an error, pass it back via the result closure
-        if let error = error {
+    func startNativeNfcEngagement(
+        result: @escaping (Error?) -> Void
+    ) {
+        let error = Tap2iDVerifySDK.shared.verifyMdoc(
+            engagementConfig: .nfc,
+            delegate: self
+        )
+
+        if let error {
             result(error)
         }
+    }
+
+    func startExternalNfcReaderEngagement(
+        readerDelegate: NfcExternalReaderDelegate,
+        result: @escaping (Error?) -> Void
+    ) {
+        let error = Tap2iDVerifySDK.shared.verifyMdoc(
+            engagementConfig: .nfcExternalReader,
+            delegate: self,
+            readerDelegate: readerDelegate
+        )
+
+        if let error {
+            result(error)
+        }
+    }
+
+    func stopMonitoring() {
+        Tap2iDVerifySDK.shared.stopMonitoring()
     }
 }
+```
 
-// MARK: - Tap2iDVerifySDKDelegate Extension
-// This extension implements the Tap2iDVerifySDKDelegate protocol to handle the verification process
+---
+
+### Tap2iDVerifySDKDelegate
+
+```swift
 extension TestSDK: Tap2iDVerifySDKDelegate {
 
-    // Called when a verification stage starts
     func onVerificationStageStarted(stage: VerificationStage) {
-        // Placeholder for handling when the verification stage starts
-        // You can add logic for logging, UI updates, etc.
+        // Handle verification stage start
     }
 
-    // Called when an error occurs during a verification stage
-    func onVerificationStageError(stage: VerificationStage?, error: CoreCredenceErrorStruct?) {
-        // Placeholder for handling verification stage errors
-        // You can add error handling logic here
+    func onVerificationStageError(
+        stage: VerificationStage?,
+        error: CoreCredenceErrorStruct?
+    ) {
+        // Handle verification error
     }
 
-    // Called when a verification stage is completed successfully
     func onVerificationStageCompleted(stage: VerificationStage) {
-        // Placeholder for handling when a verification stage completes
-        // You can add logic for UI updates, etc.
+        // Handle verification stage completion
     }
 
-    // Called when the verification process is completed
-    func onVerificationCompleted(result: MdlAttributes, validationResult: [CoreCredenceErrorStruct]) {
-        // Placeholder for handling when the verification is completed
-        // You can access the result (MdlAttributes) and validationResult (errors) for processing
+    func onVerificationCompleted(
+        verificationResult: VerificationResult?
+    ) {
+        // Handle final verification result
     }
 }
+```
 
-// MARK: - NfcExternalReaderDelegate Extension
-// This extension implements the NfcExternalReaderDelegate protocol to handle NFC reader events
+---
+
+### NfcExternalReaderDelegate
+
+```swift
 extension TestSDK: NfcExternalReaderDelegate {
-    
-    // Called when NFC readers are detected
+
     func didDetectReaders() {
-        // Placeholder for handling when NFC readers are detected
-        // You can add logic for UI updates or reader selection
+        // External NFC reader detected
     }
 
-    // Called when the connection to an NFC reader is disconnected
     func didDisconnectFromReader() {
-        // Placeholder for handling when the NFC reader is disconnected
-        // You can add logic for UI updates, disconnection handling, etc.
+        // External reader disconnected
     }
 
-    // Called when a smart card is detected by the external NFC reader
     func didDetectSmartCard() {
-        // Placeholder for handling when a smart card is detected
-        // You can add logic for processing or UI updates
+        // Smart card detected
     }
 
-    // Called when the smart card is disconnected
     func didDisconnectFromSmartCard() {
-        // Placeholder for handling when the smart card is disconnected
-        // You can add logic for cleanup, UI updates, etc.
+        // Smart card disconnected
     }
 }
-
 ```
