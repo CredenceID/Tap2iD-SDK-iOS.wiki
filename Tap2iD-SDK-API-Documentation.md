@@ -1,147 +1,239 @@
 # Tap2iD SDK for iOS
 
+## Table of Contents
+
+- [Tap2iD SDK for iOS](#tap2id-sdk-for-ios)
+- [CoreTap2iDVerifySDK](#coretap2idverifysdk)
+- [Methods](#methods)
+  - [initSdk](#initsdk)
+  - [verifyMdoc](#verifymdoc)
+  - [stopMonitoring](#stopmonitoring)
+- [CoreSdkConfig](#coresdkconfig)
+- [EngagementConfig](#engagementconfig)
+- [Tap2iDVerifySDKDelegate](#tap2idverifysdkdelegate)
+- [NfcExternalReaderDelegate](#nfcexternalreaderdelegate)
+- [VerificationStage](#verificationstage)
+- [Verification Result Model](#verification-result-model)
+- [Security & Trust Models](#security--trust-models)
+- [Enums](#enums)
+- [JSON Export](#json-export)
+- [Example Usage](#example-usage)
+
+---
+
 ## CoreTap2iDVerifySDK
 
-The `CoreTap2iDVerifySDK` protocol defines the core functionalities of the Tap2iD Verify SDK. This section provides an overview of the key methods and configuration options.
+The CoreTap2iDVerifySDK protocol defines the core functionalities of the Tap2iD Verify SDK.
 
-### Methods
+---
 
-- **`func initSdk(config: CoreSdkConfig, initResult: @escaping(String) -> Void)`**
+## Methods
 
-  Initializes the SDK with the provided configuration.
+### initSdk
 
-- **`func verifyMdoc(engagementConfig: EngagementConfig, delegate: Tap2iDVerifySDKDelegate?, readerDelegate: NfcExternalReaderDelegate? = nil) -> Error?`**
+```swift
+func initSdk(
+    config: CoreSdkConfig,
+    initResult: @escaping (String?, String?, String?) -> Void
+)
+```
 
-  Verifies the mobile driver's license (mDL) using the specified engagement configuration.
+Initializes the SDK with the provided configuration.
+
+**Parameters**
+- `config` – Core SDK configuration  
+- `initResult` – Callback returning status, message, and optional additional information  
+
+---
+
+### verifyMdoc
+
+```swift
+func verifyMdoc(
+    engagementConfig: EngagementConfig,
+    delegate: Tap2iDVerifySDKDelegate?,
+    readerDelegate: NfcExternalReaderDelegate?
+) -> Error?
+```
+
+Starts verification of a mobile document (mDL / mDoc).
+
+**Parameters**
+- `engagementConfig` – Engagement method (NFC, QR, PDF417, External NFC Reader)  
+- `delegate` – Verification lifecycle delegate  
+- `readerDelegate` – External NFC reader delegate (optional)  
+
+---
+
+### stopMonitoring
+
+```swift
+func stopMonitoring()
+```
+
+Stops monitoring for NFC tags or external NFC readers.
+
+---
 
 ## CoreSdkConfig
 
-The `CoreSdkConfig` represents the configuration settings for the Core SDK.
+```swift
+public struct CoreSdkConfig {
+    public var apiKey: String
+}
+```
 
-- **Properties**:
-  - `apiKey: String` - Your API key for accessing the SDK.
+**Properties**
+- `apiKey` – API key  
+
+---
 
 ## EngagementConfig
 
-The `EngagementConfig` defines the methods for mDL verification.
+```swift
+public enum EngagementConfig {
+    case nfc
+    case qrCode(String)
+    case pdf417(String)
+    case nfcExternalReader
+}
+```
 
-- **Cases**:
-  - `nfc` - Engagement via native NFC.
-  - `qrCode(String)` - Engagement via a QR code.
-  - `nfcExternalReader` - NFC engagement with external NFC reader connected via cable.
+---
 
 ## Tap2iDVerifySDKDelegate
 
-The `Tap2iDVerifySDKDelegate` protocol defines delegate methods for handling verification events.
-
-### Methods
-
-- **`func onVerificationStageStarted(stage: VerificationStage)`**
-
-  Called when the verification process starts.
-
-- **`func onVerificationStageError(stage: VerificationStage, error: Error)`**
-
-  Called when an error occurs during the verification process.
-
-- **`func onVerificationStageCompleted(stage: VerificationStage)`**
-
-  Called when a verification stage is completed.
-
-- **`func onVerificationCompleted(result: MdlAttributes, validationResult: ValidationResult)`**
-
-  Called when the verification process is completed with the final result.
-
-```
-public struct ValidationResult {
-    public let isIssuerSignedAuthenticated: Bool
-    public let isDeviceSignedAuthenticated: Bool
-    public let issuerInfo: String
-    public let isIssuerVerified: Bool
-    public let isMsoSigned: Bool
-    public let validationErrors: [CoreCredenceErrorStruct]
-}
+```swift
+func onVerificationStageStarted(stage: VerificationStage)
+func onVerificationStageError(stage: VerificationStage?, error: CoreCredenceErrorStruct?)
+func onVerificationStageCompleted(stage: VerificationStage)
+func onVerificationCompleted(verificationResult: VerificationResult?)
 ```
 
-- isIssuerSignedAuthenticated – Confirms data integrity using issuer-signed authentication
-- isDeviceSignedAuthenticated – Validates mDoc authentication using device-signed data
-- issuerInfo – Displays issuer details for transparency 
-- isIssuerVerified – Performs a trusted issuer check against known issuing authorities
-- isMsoSigned – Verifies mDL certificate validity through MSO signature validation
-- validationErrors – Returns detailed validation errors (Certificate Validation, Attribute Validation..etc)
+---
 
-```
-public class MdlAttributes {
-    public var firstName: String?
-    public var lastName: String?
-    public var birthDate: String?
-    public var issueDate: String?
-    public var expiryDate: String?
-    public var documentNumber: String?
-    public var portrait: String?
-    public var sex: String?
-    public var eyeColor: String?
-    public var residentAddress: String?
-    public var issuingCountry: String?
-    public var issuingAuthority: String?
-    public var unDistinguishingSign: String?
-    public var administrativeNumber: String?
-    public var height: String?
-    public var weight: String?
-    public var hairColor: String?
-    public var birthPlace: String?
-    public var portraitCaptureDate: String?
-    public var ageInYears: String?
-    public var ageBirthYear: String?
-    public var ageOverNN: Bool?
-    public var ageOver18: Bool?
-    public var ageOver21: Bool?
-    public var issuingJurisdiction: String?
-    public var nationality: String?
-    public var residentCity: String?
-    public var residentState: String?
-    public var residentPostalCode: String?
-    public var residentCountry: String?
-    public var biometricTemplateXX: String?
-    public var familyNameNationalCharacter: String?
-    public var givenNameNationalCharacter: String?
-    public var signatureUsualMark: String?
-    public var organizationName: String?
-    public var drivingPrivileges: [CredDrivingPrivilege]?
-
-}
-
-public struct CredDrivingPrivilege {
-    public var codes: [CredDrivingPrivilegeCodes] = []
-    public var expiryDate: String?
-    public var issueDate: String?
-    public var vehicleCategoryCode: String?
-}
-
-public struct CredDrivingPrivilegeCodes {
-    public var code: String?
-    public var sign: String?
-    public var value: String?
-}
-```
 ## NfcExternalReaderDelegate
 
-The `NfcExternalReaderDelegate` protocol defines methods for handling NFC reader and smart card events.
+The `NfcExternalReaderDelegate` protocol defines delegate methods for handling NFC external reader and smart card events.
 
-### Methods
+```swift
+public protocol NfcExternalReaderDelegate: AnyObject {
 
-- **`func didDetectReader()`**
+    func didDetectReaders()
 
-  Called when NFC reader (slots) are detected.
+    func didDisconnectFromReader()
 
-- **`func didDisconnectFromReader()`**
+    func didDetectSmartCard()
 
-  Called when the NFC reader is disconnected.
+    func didDisconnectFromSmartCard()
+}
+```
 
-- **`func didDetectSmartCard()`**
+---
 
-  Called when a valid smart card is detected in a slot.
+## VerificationStage
 
-- **`func didDisconnectFromSmartCard()`**
+```swift
+public enum VerificationStage {
+    case NFC_ENGAGEMENT
+    case QR_ENGAGEMENT
+    case PDF417
+    case CONNECTION
+    case SEND_MDOC_REQUEST
+    case READ_MDOC_RESPONSE
+    case PARSE_MDOC_RESPONSE
+    case VALIDATE_MDOC_RESPONSE
+}
+```
 
-  Called when the smart card is disconnected.
+---
+
+## Verification Result Model
+
+```swift
+public struct VerificationResult {
+    public let documents: [VerifiedDocument]
+    public let status: VerificationStatus
+}
+
+public struct VerifiedDocument {
+    public let docType: String
+    public let nameSpaces: [VerifiedNamespace]
+    public let authentication: AuthenticationDetails
+}
+
+public struct VerifiedNamespace {
+    public let name: String
+    public let attributes: [String: Any?]
+    public let requestedAttributeStatus: [String: Bool]
+}
+
+public struct AuthenticationDetails {
+    public let security: SecurityDetails
+    public let msoValidity: MsoValidityDetails
+    public let trust: TrustDetails
+    public let errors: [String]
+}
+```
+
+---
+
+## Security & Trust Models
+
+```swift
+public struct SecurityDetails {
+    public let isIssuerSignedValid: Bool
+    public let isDeviceSignedValid: Bool
+    public let areDigestsValid: Bool
+}
+
+public struct MsoValidityDetails {
+    public let status: MsoStatus
+    public let signedTimestamp: Int64?
+    public let validFromTimestamp: Int64?
+    public let validUntilTimestamp: Int64?
+}
+
+public struct TrustDetails {
+    public let isIssuerTrusted: Bool
+    public let chainStatus: TrustResult
+    public let issuerDistinguishedName: String?
+}
+```
+
+---
+
+## Enums
+
+```swift
+public enum VerificationStatus {
+    case success
+    case partialSuccess
+    case failure
+}
+
+public enum MsoStatus {
+    case valid
+    case notYetValid
+    case expired
+    case unknown
+}
+
+public enum TrustResult {
+    case verified
+    case untrustedRoot
+    case unchecked
+}
+```
+
+---
+
+## JSON Export
+
+```swift
+extension VerificationResult {
+    public func toJsonString() -> String?
+}
+```
+
+---
