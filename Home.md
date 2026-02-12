@@ -4,7 +4,7 @@ Welcome to the official Tap2iD SDK documentation. This resource is designed to g
 
 ## Getting Started
 
-### 1. [Onboarding with CredenceID and generate SDK Key](https://github.com/CredenceID/Tap2iD-SDK-iOS/wiki/SDK-Onboarding-Guide:-Portal-Registration-&-Key-Generation)
+### 1. [Prerequisites: Verify with Credence Portal Registration & Key Generation](https://github.com/CredenceID/Tap2iD-SDK-iOS/wiki/Prerequisites:-Verify-with-Credence-Portal-Registration-&-Key-Generation)
 Begin your journey by setting up your account with CredenceID. This section provides a step-by-step guide to creating your account, and accessing analytics and transactions and generating license for the SDK.
 
 ### 2. [Integrating Tap2iD SDK](https://github.com/CredenceID/Tap2iD-SDK-iOS/wiki/Guide-to-Integrate-Tap2iD-iOS-SDK)
