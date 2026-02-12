@@ -111,9 +111,8 @@ Once your account is created, navigate to the [Login Page](https://verify.creden
 
 
 
-## Step 3 - Refer Documentation for SDK Inegration
-- [Release Notes](https://github.com/CredenceID/Tap2iD-SDK-iOS/releases)
-- [API Documentation](https://github.com/CredenceID/Tap2iD-SDK-iOS/wiki/Tap2iD-SDK-API-Documentation)
-- [Integration Guide](https://github.com/CredenceID/Tap2iD-SDK-iOS/wiki/Guide-to-Integrate-Tap2iD-iOS-SDK)
-- [Guide for Credential Verification Errors](https://github.com/CredenceID/Tap2iD-SDK-iOS/wiki/Guide-for-Credential-Verification-Errors)
-- [Sample App](C-Sample-iOS)
+## Step 3 - Proceed to SDK Integration
+Once your SDK license key is generated, return to the [Main SDK documentation page](https://github.com/CredenceID/Tap2iD-SDK-iOS/blob/main/README.md) to
+- Integrate the SDK into your application
+- Review integration guides and configuration details
+- Access release notes and version updates
