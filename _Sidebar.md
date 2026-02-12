@@ -1,0 +1,3 @@
+### [Prerequisites: Verify with Credence Portal Registration & Key Generation](https://github.com/CredenceID/Tap2iD-SDK-iOS/wiki/Prerequisites:-Verify-with-Credence-Portal-Registration-&-Key-Generation)
+### [Integrating Tap2iD iOS SDK](https://github.com/CredenceID/Tap2iD-SDK-iOS/wiki/Guide-to-Integrate-Tap2iD-iOS-SDK)
+### [Using the Tap2iD iOS SDK](https://github.com/CredenceID/Tap2iD-SDK-iOS/wiki/Tap2iD-SDK-API-Documentation)
