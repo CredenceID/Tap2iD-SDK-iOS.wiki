@@ -1,29 +1,44 @@
 # Tap2iD SDK for iOS
 
+API reference for `Tap2iDVerifierSDK` **2.0.1**.
+
 ## Table of Contents
 
-- [Tap2iD SDK for iOS](#tap2id-sdk-for-ios)
-- [CoreTap2iDVerifySDK](#coretap2idverifysdk)
+- [Tap2iDVerifySDK](#tap2idverifysdk)
 - [Methods](#methods)
   - [initSdk](#initsdk)
   - [verifyMdoc](#verifymdoc)
+  - [verifyPdf417](#verifypdf417)
+  - [refreshConfiguration](#refreshconfiguration)
   - [stopMonitoring](#stopmonitoring)
+  - [getSdkVersion](#getsdkversion)
+  - [getDeviceIdentifier](#getdeviceidentifier)
 - [CoreSdkConfig](#coresdkconfig)
+- [LicenseKeyVerificationResult](#licensekeyverificationresult)
 - [EngagementConfig](#engagementconfig)
 - [Tap2iDVerifySDKDelegate](#tap2idverifysdkdelegate)
 - [NfcExternalReaderDelegate](#nfcexternalreaderdelegate)
 - [VerificationStage](#verificationstage)
 - [Verification Result Model](#verification-result-model)
 - [Security & Trust Models](#security--trust-models)
+- [PDF417 Models](#pdf417-models)
+- [Configuration Refresh Models](#configuration-refresh-models)
 - [Enums](#enums)
 - [JSON Export](#json-export)
-- [Example Usage](#example-usage)
 
 ---
 
-## CoreTap2iDVerifySDK
+## Tap2iDVerifySDK
 
-The CoreTap2iDVerifySDK protocol defines the core functionalities of the Tap2iD Verify SDK.
+All SDK functionality is reached through a single shared instance.
+
+```swift
+import Tap2iDVerifierSDK
+
+Tap2iDVerifySDK.shared
+```
+
+`Tap2iDVerifySDK` is a singleton — there is no public initialiser.
 
 ---
 
@@ -32,46 +47,124 @@ The CoreTap2iDVerifySDK protocol defines the core functionalities of the Tap2iD 
 ### initSdk
 
 ```swift
-func initSdk(
+public func initSdk(
     config: CoreSdkConfig,
-    initResult: @escaping (String?, String?, String?) -> Void
+    initResult: @escaping (LicenseKeyVerificationResult) -> Void
 )
 ```
 
-Initializes the SDK with the provided configuration.
+Verifies the license key and fetches the reader profile. Call this once, before any
+verification.
 
 **Parameters**
-- `config` – Core SDK configuration  
-- `initResult` – Callback returning status, message, and optional additional information  
+- `config` – SDK configuration carrying the API key
+- `initResult` – Receives a ``LicenseKeyVerificationResult``
+
+```swift
+let config = CoreSdkConfig(apiKey: "<your-api-key>")
+Tap2iDVerifySDK.shared.initSdk(config: config) { result in
+    if result.isValid {
+        // ready
+    } else {
+        print(result.error?.localizedDescription ?? "license invalid")
+    }
+}
+```
 
 ---
 
 ### verifyMdoc
 
 ```swift
-func verifyMdoc(
+public func verifyMdoc(
     engagementConfig: EngagementConfig,
     delegate: Tap2iDVerifySDKDelegate?,
-    readerDelegate: NfcExternalReaderDelegate?
+    readerDelegate: NfcExternalReaderDelegate? = nil
 ) -> Error?
 ```
 
-Starts verification of a mobile document (mDL / mDoc).
+Starts verification of a mobile document (mDL / mDoc). Progress and results arrive on
+the delegate; the return value is non-`nil` only when verification could not be *started*.
 
 **Parameters**
-- `engagementConfig` – Engagement method (NFC, QR, PDF417, External NFC Reader)  
-- `delegate` – Verification lifecycle delegate  
-- `readerDelegate` – External NFC reader delegate (optional)  
+- `engagementConfig` – engagement method (see ``EngagementConfig``)
+- `delegate` – receives stage callbacks and the final result
+- `readerDelegate` – required only for `.nfcExternalReader`
+
+---
+
+### verifyPdf417
+
+```swift
+public func verifyPdf417(
+    request: Pdf417VerificationRequest
+) async throws -> Pdf417VerificationResult
+```
+
+Verifies a PDF417 barcode from the back of a driver's licence using the on-device
+classifier and jurisdiction cryptography.
+
+This is the **only** PDF417 entry point. Unlike `verifyMdoc`, it is `async`, returns its
+result directly, and emits **no** ``VerificationStage`` callbacks.
+
+**Throws** ``Pdf417ImplError``
+
+```swift
+do {
+    let request = Pdf417VerificationRequest(pdf417Value: scannedBarcode)
+    let result  = try await Tap2iDVerifySDK.shared.verifyPdf417(request: request)
+    print(result.verdict.rawValue, result.confidenceLevel)
+} catch {
+    print(error.localizedDescription)
+}
+```
+
+---
+
+### refreshConfiguration
+
+```swift
+public func refreshConfiguration(
+    completion: @escaping (ConfigurationRefreshResult) -> Void
+)
+```
+
+Re-fetches the reader profile and device trust-management settings while the SDK is
+running — for example on a profile-update push, or when the app returns to the
+foreground. The refreshed profile applies to the next transaction; a verification
+already in flight is unaffected.
+
+> The completion is **not** guaranteed to be called on the main thread.
 
 ---
 
 ### stopMonitoring
 
 ```swift
-func stopMonitoring()
+public func stopMonitoring()
 ```
 
-Stops monitoring for NFC tags or external NFC readers.
+Stops monitoring for engagement or active scanning.
+
+---
+
+### getSdkVersion
+
+```swift
+public func getSdkVersion() -> String
+```
+
+Returns a version string for the linked SDK.
+
+---
+
+### getDeviceIdentifier
+
+```swift
+public func getDeviceIdentifier() -> String?
+```
+
+Returns the decrypted device identifier, used when provisioning a reader profile.
 
 ---
 
@@ -80,11 +173,22 @@ Stops monitoring for NFC tags or external NFC readers.
 ```swift
 public struct CoreSdkConfig {
     public var apiKey: String
+    public init(apiKey: String)
 }
 ```
 
-**Properties**
-- `apiKey` – API key  
+---
+
+## LicenseKeyVerificationResult
+
+```swift
+public struct LicenseKeyVerificationResult {
+    public let isValid: Bool
+    public let expiryDate: Int64?      // epoch milliseconds
+    public let profileName: String?
+    public let error: Error?
+}
+```
 
 ---
 
@@ -92,39 +196,38 @@ public struct CoreSdkConfig {
 
 ```swift
 public enum EngagementConfig {
-    case nfc
-    case qrCode(String)
-    case pdf417(String)
-    case nfcExternalReader
+    case nfc                // NFC engagement
+    case qrCode(String)     // QR code engagement
+    case nfcExternalReader  // external NFC reader over cable
 }
 ```
+
+> **Changed in 2.0.1** — the `pdf417(String)` case has been removed. PDF417 barcodes are
+> verified with [`verifyPdf417`](#verifypdf417), which runs the classifier and the
+> jurisdiction signature checks. The removed case performed neither.
 
 ---
 
 ## Tap2iDVerifySDKDelegate
 
 ```swift
-func onVerificationStageStarted(stage: VerificationStage)
-func onVerificationStageError(stage: VerificationStage?, error: CoreCredenceErrorStruct?)
-func onVerificationStageCompleted(stage: VerificationStage)
-func onVerificationCompleted(verificationResult: VerificationResult?)
+public protocol Tap2iDVerifySDKDelegate: AnyObject {
+    func onVerificationStageStarted(stage: VerificationStage)
+    func onVerificationStageError(stage: VerificationStage?, error: CoreCredenceErrorStruct?)
+    func onVerificationStageCompleted(stage: VerificationStage)
+    func onVerificationCompleted(verificationResult: VerificationResult?)
+}
 ```
 
 ---
 
 ## NfcExternalReaderDelegate
 
-The `NfcExternalReaderDelegate` protocol defines delegate methods for handling NFC external reader and smart card events.
-
 ```swift
 public protocol NfcExternalReaderDelegate: AnyObject {
-
     func didDetectReaders()
-
     func didDisconnectFromReader()
-
     func didDetectSmartCard()
-
     func didDisconnectFromSmartCard()
 }
 ```
@@ -145,6 +248,9 @@ public enum VerificationStage {
     case VALIDATE_MDOC_RESPONSE
 }
 ```
+
+> `PDF417` is never emitted in 2.0.1 — `verifyPdf417` returns its result directly rather
+> than reporting stages.
 
 ---
 
@@ -173,6 +279,9 @@ public struct AuthenticationDetails {
     public let msoValidity: MsoValidityDetails
     public let trust: TrustDetails
     public let errors: [String]
+
+    // Derived from the three checks above.
+    public var authenticationStatus: VerificationAuthenticationStatus { get }
 }
 ```
 
@@ -203,23 +312,102 @@ public struct TrustDetails {
 
 ---
 
+## PDF417 Models
+
+```swift
+public struct Pdf417VerificationRequest {
+    public let pdf417Value: String
+    public init(pdf417Value: String)
+}
+
+public struct Pdf417VerificationResult {
+    public let verdict: PDF417Verdict
+    public let nativeVerdict: String        // raw classifier token
+    public let confidenceLevel: Int
+    public let stateCode: String?           // e.g. "CA"
+    public let fields: [String: Any?]       // ISO 18013-5 attribute names
+    public let errors: [PDF417ValidationError]
+    public let cryptoVerification: CryptoVerification
+
+    public func toJsonString() -> String?
+}
+
+public enum PDF417Verdict: String {
+    case authentic
+    case likelyAuthentic
+    case likelyFraudulent
+    case error
+}
+
+public struct CryptoVerification {
+    public let authority: String   // e.g. "CA_DMV"
+    public let checked: Bool
+    public let verified: Bool
+    public let detail: String
+
+    public static let none: CryptoVerification
+}
+
+public struct PDF417ValidationError {
+    public let code: Int
+    public let message: String
+}
+
+public enum Pdf417ImplError: Error {
+    case sdkNotInitialized
+    case classificationFailed
+    case noProfileDefined
+}
+```
+
+`Pdf417ImplError` conforms to `LocalizedError`, so `errorDescription`, `failureReason`
+and `recoverySuggestion` carry user-readable text.
+
+**Reading the crypto outcome.** `cryptoVerification.checked` says whether a jurisdiction
+signature check was attempted; `verified` says whether it passed. Both `false` means the
+barcode carried no verifiable signature — not that it failed.
+
+---
+
+## Configuration Refresh Models
+
+```swift
+public struct ConfigurationRefreshResult {
+    public let profileName: String?
+    public let error: Error?
+    public var isRefreshed: Bool { get }   // true when error == nil
+}
+
+public enum ConfigurationRefreshError: Error {
+    case sdkNotInitialized
+}
+```
+
+---
+
 ## Enums
 
 ```swift
-public enum VerificationStatus {
+public enum VerificationStatus: String {
     case success
     case partialSuccess
     case failure
 }
 
-public enum MsoStatus {
+public enum VerificationAuthenticationStatus {
+    case success
+    case warning
+    case failure
+}
+
+public enum MsoStatus: String {
     case valid
     case notYetValid
     case expired
     case unknown
 }
 
-public enum TrustResult {
+public enum TrustResult: String {
     case verified
     case untrustedRoot
     case unchecked
@@ -232,6 +420,10 @@ public enum TrustResult {
 
 ```swift
 extension VerificationResult {
+    public func toJsonString() -> String?
+}
+
+extension Pdf417VerificationResult {
     public func toJsonString() -> String?
 }
 ```

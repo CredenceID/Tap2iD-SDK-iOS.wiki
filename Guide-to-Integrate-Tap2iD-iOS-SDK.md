@@ -28,11 +28,26 @@ To add the Tap2iD SDK to your Xcode project using Swift Package Manager:
      https://github.com/CredenceID/Tap2iD-VerifierSDK-iOS.git
      ```
 3. **Specify Version**:
-   - Choose **Up to Next Major** and specify `X.X.X` as the earliest version.
+   - Choose **Exact Version** and enter `2.0.1`.
+   - Pin exactly rather than by range: releases are immutable, so an exact pin makes the
+     binary your app builds against reproducible.
 4. **Add to Target**:
    - Select **Tap2iD-VerifierSDK-iOS** and add it to your app target.
 
 For troubleshooting, refer to Apple’s *Adding Package Dependencies to Your App* documentation.
+
+### Simulator architecture
+
+From **2.0.1** the simulator slice is **arm64 only**.
+
+| Mac | Device builds | Simulator builds |
+|---|---|---|
+| Apple Silicon | supported | supported |
+| Intel | supported | **not supported** |
+
+On an Intel Mac a simulator build fails to link. Build to a physical device, or use an
+Apple Silicon Mac. SDK 2.0.0 and earlier shipped a universal simulator slice, so this is
+a change if you are upgrading.
 
 ---
 
@@ -101,12 +116,13 @@ class TestSDK {
 
     func initSDK(
         apiKey: String,
-        result: @escaping (String?, String?, String?) -> Void
+        result: @escaping (LicenseKeyVerificationResult) -> Void
     ) {
         let sdkConfig = CoreSdkConfig(apiKey: apiKey)
 
-        Tap2iDVerifySDK.shared.initSdk(config: sdkConfig) { error, message, profile in
-            result(error, message, profile)
+        Tap2iDVerifySDK.shared.initSdk(config: sdkConfig) { licenseResult in
+            // isValid, expiryDate, profileName, error
+            result(licenseResult)
         }
     }
 
@@ -124,17 +140,20 @@ class TestSDK {
         }
     }
 
-    func startPdfEngagement(
-        pdf417: String,
-        result: @escaping (Error?) -> Void
+    // PDF417 is verified with verifyPdf417, not verifyMdoc — see
+    // "Verifying a PDF417 barcode" below.
+    func startPdf417Verification(
+        barcode: String,
+        completion: @escaping (Result<Pdf417VerificationResult, Error>) -> Void
     ) {
-        let error = Tap2iDVerifySDK.shared.verifyMdoc(
-            engagementConfig: .pdf417(pdf417),
-            delegate: self
-        )
-
-        if let error {
-            result(error)
+        Task {
+            do {
+                let request = Pdf417VerificationRequest(pdf417Value: barcode)
+                let result  = try await Tap2iDVerifySDK.shared.verifyPdf417(request: request)
+                await MainActor.run { completion(.success(result)) }
+            } catch {
+                await MainActor.run { completion(.failure(error)) }
+            }
         }
     }
 
@@ -226,3 +245,56 @@ extension TestSDK: NfcExternalReaderDelegate {
     }
 }
 ```
+
+---
+
+## Verifying a PDF417 barcode
+
+The barcode on the back of a driver's licence is verified with `verifyPdf417`, which runs
+the on-device classifier and the jurisdiction signature checks. It is `async` and returns
+its result directly — it does **not** emit `VerificationStage` callbacks, so this path is
+independent of `Tap2iDVerifySDKDelegate`.
+
+```swift
+func verifyBarcode(_ scanned: String) {
+    Task {
+        do {
+            let request = Pdf417VerificationRequest(pdf417Value: scanned)
+            let result  = try await Tap2iDVerifySDK.shared.verifyPdf417(request: request)
+
+            await MainActor.run {
+                print("verdict:    \(result.verdict.rawValue)")
+                print("confidence: \(result.confidenceLevel)")
+                print("state:      \(result.stateCode ?? "-")")
+
+                let crypto = result.cryptoVerification
+                if crypto.checked {
+                    print("signature (\(crypto.authority)): \(crypto.verified ? "valid" : "invalid")")
+                } else {
+                    print("no verifiable signature on this barcode")
+                }
+            }
+        } catch {
+            await MainActor.run { print("failed: \(error.localizedDescription)") }
+        }
+    }
+}
+```
+
+**Reading the result**
+
+- `verdict` — `authentic`, `likelyAuthentic`, `likelyFraudulent` or `error`
+- `confidenceLevel` — classifier confidence
+- `cryptoVerification.checked` — whether a signature check was attempted at all;
+  `verified` — whether it passed. Both `false` means the barcode carried no verifiable
+  signature, which is not the same as failing one.
+- `errors` — per-check validation failures
+- `fields` — disclosed attributes, named per ISO 18013-5, filtered by your VwC profile
+
+**Profile requirement.** Your VwC profile must include an `aamva.pdf417` document
+request. Without it the SDK throws `Pdf417ImplError.noProfileDefined`.
+
+> **Removed in 2.0.1** — `EngagementConfig.pdf417(String)` no longer exists. If you are
+> upgrading from 2.0.0, replace `verifyMdoc(engagementConfig: .pdf417(value), ...)` with
+> `verifyPdf417(request:)`. The result type changes from `VerificationResult` to
+> `Pdf417VerificationResult`, and results arrive by return value rather than delegate.
