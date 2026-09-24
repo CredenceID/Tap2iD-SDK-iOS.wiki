@@ -1,6 +1,6 @@
 # Tap2iD SDK for iOS
 
-API reference for `Tap2iDVerifierSDK` **2.0.1**.
+API reference for `Tap2iDVerifierSDK` **2.2.0**.
 
 ## Table of Contents
 
@@ -273,6 +273,9 @@ public struct VerifiedNamespace {
     public let attributes: [String: Any?]
     public let requestedAttributeStatus: [String: Bool]
 }
+
+// Values in `attributes` are the element as the wallet encoded it. Date elements are
+// String from 2.2.0 ("1971-09-01", or "2020-05-04T10:30:00Z" for a tdate), not Date.
 
 public struct AuthenticationDetails {
     public let security: SecurityDetails

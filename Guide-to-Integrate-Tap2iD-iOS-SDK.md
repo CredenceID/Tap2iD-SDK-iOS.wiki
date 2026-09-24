@@ -28,7 +28,7 @@ To add the Tap2iD SDK to your Xcode project using Swift Package Manager:
      https://github.com/CredenceID/Tap2iD-VerifierSDK-iOS.git
      ```
 3. **Specify Version**:
-   - Choose **Exact Version** and enter `2.0.1`.
+   - Choose **Exact Version** and enter `2.2.0`.
    - Pin exactly rather than by range: releases are immutable, so an exact pin makes the
      binary your app builds against reproducible.
 4. **Add to Target**:
@@ -283,6 +283,12 @@ func onVerificationCompleted(verificationResult: VerificationResult?) {
     }
 }
 ```
+
+**Date elements are text, not `Date`.** From 2.2.0 a date element — `birth_date`,
+`expiry_date`, `issue_date` and the rest — is the string the wallet sent: `"1971-09-01"`
+for a full-date, `"2020-05-04T10:30:00Z"` for a tdate. Earlier releases returned a `Date`,
+which forced a full-date onto midnight UTC and rendered it as `1971-09-01 00:00:00 +0000`.
+If you were casting these with `as? Date`, that cast now yields nil — read them as `String`.
 
 **Check `requestedAttributeStatus` before trusting an attribute.** The holder consents
 per element, so a profile that requests ten elements may return six. Reading
