@@ -1,6 +1,6 @@
 # Tap2iD SDK for iOS
 
-API reference for `Tap2iDVerifierSDK` **2.2.0**.
+API reference for `Tap2iDVerifierSDK` **2.3.0**.
 
 ## Table of Contents
 
@@ -9,6 +9,8 @@ API reference for `Tap2iDVerifierSDK` **2.2.0**.
   - [initSdk](#initsdk)
   - [verifyMdoc](#verifymdoc)
   - [verifyPdf417](#verifypdf417)
+  - [verifyMdocWithEntitlement](#verifymdocwithentitlement)
+  - [isProximityReaderSupported](#isproximityreadersupported)
   - [refreshConfiguration](#refreshconfiguration)
   - [stopMonitoring](#stopmonitoring)
   - [getSdkVersion](#getsdkversion)
@@ -22,6 +24,7 @@ API reference for `Tap2iDVerifierSDK` **2.2.0**.
 - [Verification Result Model](#verification-result-model)
 - [Security & Trust Models](#security--trust-models)
 - [PDF417 Models](#pdf417-models)
+- [Tap to Present ID Models](#tap-to-present-id-models)
 - [Configuration Refresh Models](#configuration-refresh-models)
 - [Enums](#enums)
 - [JSON Export](#json-export)
@@ -118,6 +121,43 @@ do {
     print(error.localizedDescription)
 }
 ```
+
+---
+
+### verifyMdocWithEntitlement
+
+```swift
+public func verifyMdocWithEntitlement(
+    request: ProximityReaderRequest,
+    delegate: ProximityReaderDelegate
+) -> ProximityReaderError?
+```
+
+*New in 2.3.0.* Runs an Apple Tap to Present ID request. `.display` shows the requested
+elements to the verifier through iOS and returns only the outcome. `.data` reads the
+attributes in your verification profile and verifies them like `verifyMdoc`, with no
+fallback to another engagement.
+
+Progress, the result and errors go to the delegate. The return value is
+`.sdkNotInitialized` when `initSdk` has not completed, otherwise `nil`.
+
+Requires Apple's Tap to Present ID entitlements — see the
+[Integration Guide](https://github.com/CredenceID/Tap2iD-SDK-iOS/wiki/Guide-to-Integrate-Tap2iD-iOS-SDK#tap-to-present-id).
+
+```swift
+let error = Tap2iDVerifySDK.shared.verifyMdocWithEntitlement(request: .data, delegate: self)
+```
+
+---
+
+### isProximityReaderSupported
+
+```swift
+public func isProximityReaderSupported() -> Bool
+```
+
+*New in 2.3.0.* Whether this device can run Tap to Present ID requests. The host app does
+not need to import `ProximityReader`.
 
 ---
 
@@ -369,6 +409,60 @@ and `recoverySuggestion` carry user-readable text.
 **Reading the crypto outcome.** `cryptoVerification.checked` says whether a jurisdiction
 signature check was attempted; `verified` says whether it passed. Both `false` means the
 barcode carried no verifiable signature — not that it failed.
+
+---
+
+## Tap to Present ID Models
+
+*New in 2.3.0.*
+
+```swift
+public enum ProximityReaderRequest {
+    case display(document: ProximityDocumentType, elements: [ProximityDisplayElement])
+    case data   // elements come from the verification profile
+}
+
+public enum ProximityDocumentType: Equatable {
+    case driversLicense
+    case nationalIDCard(region: Locale.Region)   // iOS 18 and later
+    case photoID                                 // iOS 26 and later
+}
+
+// Apple allows only these elements in a display request.
+public enum ProximityDisplayElement: Hashable {
+    case givenName
+    case familyName
+    case age
+    case ageAtLeast(Int)
+}
+
+public enum ProximityDisplayOutcome {
+    case approved
+    case rejected
+    case dismissed
+}
+
+public enum ProximityReaderStage {
+    case PREPARE_READER
+    case REQUEST_DOCUMENT
+    case VALIDATE_RESPONSE    // data requests only
+}
+
+public enum ProximityReaderError: Error, Equatable {
+    case sdkNotInitialized
+}
+
+// All callbacks are delivered on the main thread.
+public protocol ProximityReaderDelegate: AnyObject {
+    func onProximityReaderStageStarted(stage: ProximityReaderStage)
+    func onProximityReaderStageCompleted(stage: ProximityReaderStage)
+    func onProximityReaderError(stage: ProximityReaderStage?, error: CoreCredenceErrorStruct)
+    func onDisplayRequestCompleted(outcome: ProximityDisplayOutcome)       // display requests
+    func onVerificationCompleted(verificationResult: VerificationResult)   // data requests
+}
+```
+
+A data request delivers the same `VerificationResult` as `verifyMdoc`.
 
 ---
 

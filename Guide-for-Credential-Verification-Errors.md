@@ -160,6 +160,36 @@
       <td>The tag is lost. Please hold the phone a little bit longer.</td>
     </tr>
     <tr>
+      <td>Device Engagement</td>
+      <td>132</td>
+      <td>Tap to Present ID: reader token unavailable</td>
+      <td>The reader token could not be obtained. Please check the network connection and the Tap to Present ID setup of the account.</td>
+    </tr>
+    <tr>
+      <td>Device Engagement</td>
+      <td>133</td>
+      <td>Tap to Present ID: profile has no requestable attribute</td>
+      <td>The verification profile has no driver's license attribute that Tap to Present ID can request.</td>
+    </tr>
+    <tr>
+      <td>Device Engagement</td>
+      <td>134</td>
+      <td>Tap to Present ID: profile requests attributes outside the entitlement</td>
+      <td>The verification profile requests attributes this app's entitlement does not allow: &lt;attribute names&gt;</td>
+    </tr>
+    <tr>
+      <td>Device Engagement</td>
+      <td>135</td>
+      <td>Tap to Present ID: no data entitlement</td>
+      <td>This app does not have the Tap to Present ID data entitlement.</td>
+    </tr>
+    <tr>
+      <td>Device Engagement</td>
+      <td>136</td>
+      <td>Tap to Present ID: account not registered with Apple</td>
+      <td>This account is not registered with Apple for Tap to Present ID. Add the Brand ID and Key ID in Verify with Credence.</td>
+    </tr>
+    <tr>
       <td>Data Retrieval</td>
       <td>211</td>
       <td>Unable to initialize BLE</td>
