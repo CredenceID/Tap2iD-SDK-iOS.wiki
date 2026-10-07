@@ -222,7 +222,7 @@
     <tr>
       <td>Data Retrieval</td>
       <td>216</td>
-      <td>Consent denied for all.\n- Consent explicietly denied using "Deny" button on holder app\n- Although everything is checked, but I clicked on Deny button</td>
+      <td>Consent denied for all — the holder tapped Deny in the wallet app</td>
       <td>Please provide consent to share driving license data</td>
     </tr>
     <tr>
@@ -240,7 +240,7 @@
     <tr>
       <td>Data Retrieval</td>
       <td>219</td>
-      <td>Consent denied for all attributes when no attribute is returned\n- This is same as I uncheck and then say ok during verification</td>
+      <td>Consent denied for all attributes — the holder approved with every attribute unchecked</td>
       <td>Please provide consent for sharing mDL data</td>
     </tr>
     <tr>
@@ -283,7 +283,7 @@
       <td>Validation</td>
       <td>316</td>
       <td>Age over NN, Fail</td>
-      <td>mDL: Age verification failed\nPhysical: Age not NN</td>
+      <td>mDL: Age verification failed<br>Physical: Age not NN</td>
     </tr>
     <tr>
       <td>Validation</td>
@@ -380,12 +380,6 @@
       <td>333</td>
       <td>Consent denied for all attributes when no attribute is returned</td>
       <td>Please provide consent for sharing mDL data</td>
-    </tr>
-    <tr>
-      <td>Validation</td>
-      <td>TBD</td>
-      <td>Consent denied for portrait</td>
-      <td>Please provide consent to show holder portrait</td>
     </tr>
   </tbody>
 </table>

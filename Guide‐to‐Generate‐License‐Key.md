@@ -2,7 +2,7 @@
 <br>Open your web browser and go to [Verify with Credence](https://verify.credenceid.com/)
 
 **Step 2: Register for an Account (_skip this step if you have already registered_)**
-<br>Follow the [guide](https://github.com/CredenceID/Tap2iD-SDK-Android/wiki/Guide-to-Register-on-Verify-with-Credence-Portal) to register for an account
+<br>Follow the [guide](https://github.com/CredenceID/Tap2iD-SDK-iOS/wiki/Prerequisites:-Verify-with-Credence-Portal-Registration-&-Key-Generation#step-1-register--login-on-verify-with-credence-portal) to register for an account
 
 **Step 3: Sign-in to Verify with Credence Portal**
 <br>Navigate to the [Verify with Credence](https://verify.credenceid.com/) Portal and log in using your credentials
@@ -23,9 +23,9 @@
 <br>In the _SDK Key Management_ tab, click on _Generate Key_ to begin the key generation process
 
 **Step 6: Enter Package Name**
-<br> - _App Package Name_: Ensure it matches the package name used in your app
-<br> - Only unique package names will be accepted
-<br> - Two apps with same pacakge name under one account are not accepted
+<br> - _App Package Name_: Enter your iOS app's Bundle ID (for example `com.example.verifier`)
+<br> - Only unique Bundle IDs will be accepted
+<br> - Two apps with the same Bundle ID under one account are not accepted
 
 <img width="501" height="536" alt="image" src="https://github.com/user-attachments/assets/1ec6cfb1-ddcf-415e-a948-b0c6850f927b" />
 

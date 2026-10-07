@@ -20,6 +20,7 @@ API reference for `Tap2iDVerifierSDK` **2.3.0**.
 - [EngagementConfig](#engagementconfig)
 - [Tap2iDVerifySDKDelegate](#tap2idverifysdkdelegate)
 - [NfcExternalReaderDelegate](#nfcexternalreaderdelegate)
+- [CoreCredenceErrorStruct](#corecredenceerrorstruct)
 - [VerificationStage](#verificationstage)
 - [Verification Result Model](#verification-result-model)
 - [Security & Trust Models](#security--trust-models)
@@ -274,6 +275,21 @@ public protocol NfcExternalReaderDelegate: AnyObject {
 
 ---
 
+## CoreCredenceErrorStruct
+
+```swift
+public struct CoreCredenceErrorStruct: Error {
+    public var componentCode: Int
+    public var combinedCode: Int     // the code listed in the errors guide
+    public var errorMessage: String
+}
+```
+
+Delivered by `onVerificationStageError` and `onProximityReaderError`. See the
+[Guide for Credential Verification Errors](https://github.com/CredenceID/Tap2iD-SDK-iOS/wiki/Guide-for-Credential-Verification-Errors).
+
+---
+
 ## VerificationStage
 
 ```swift
@@ -289,7 +305,7 @@ public enum VerificationStage {
 }
 ```
 
-> `PDF417` is never emitted in 2.0.1 — `verifyPdf417` returns its result directly rather
+> `PDF417` is never emitted from 2.0.1 — `verifyPdf417` returns its result directly rather
 > than reporting stages.
 
 ---

@@ -22,7 +22,7 @@ To add the Tap2iD SDK to your Xcode project using Swift Package Manager:
 
 1. **Open Xcode**: Launch your project in Xcode.
 2. **Add Package Dependency**:
-   - Go to `File > Swift Packages > Add Package Dependency`.
+   - Go to `File > Add Package Dependencies…`.
    - Enter  
      ```
      https://github.com/CredenceID/Tap2iD-VerifierSDK-iOS.git
@@ -32,7 +32,8 @@ To add the Tap2iD SDK to your Xcode project using Swift Package Manager:
    - Pin exactly rather than by range: releases are immutable, so an exact pin makes the
      binary your app builds against reproducible.
 4. **Add to Target**:
-   - Select **Tap2iD-VerifierSDK-iOS** and add it to your app target.
+   - Select the **`Tap2iD-VerifyerSDK-Swift`** library product and add it to your app target.
+   - Import it in code as `import Tap2iDVerifierSDK`.
 
 For troubleshooting, refer to Apple’s *Adding Package Dependencies to Your App* documentation.
 
@@ -111,8 +112,6 @@ NFC support is detailed separately to ensure clarity and focus on configuration 
 import Tap2iDVerifierSDK
 
 class TestSDK {
-
-    var delegate: Tap2iDVerifySDKDelegate?
 
     func initSDK(
         apiKey: String,
@@ -395,8 +394,10 @@ func verifyBarcode(_ scanned: String) {
 - `fields` — disclosed attributes, named per ISO 18013-5, filtered by your VwC profile
   (an `age_over_NN` the profile lists on any of its requests is included)
 
-**Profile requirement.** Your VwC profile must include an `aamva.pdf417` document
-request. Without it the SDK throws `Pdf417ImplError.noProfileDefined`.
+**Profile requirement.** To receive `fields`, your VwC profile must include an
+`aamva.pdf417` document request. If the loaded profile has no such request, the SDK
+throws `Pdf417ImplError.noProfileDefined`. If no profile is loaded at all, you still
+receive a verdict and confidence score, but no fields.
 
 **Errors.** `verifyPdf417` throws `Pdf417ImplError`:
 
