@@ -1,6 +1,6 @@
 # Tap2iD SDK for iOS
 
-API reference for `Tap2iDVerifierSDK` **2.3.0**.
+API reference for `Tap2iDVerifierSDK` **2.3.1**.
 
 ## Table of Contents
 

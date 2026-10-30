@@ -28,7 +28,7 @@ To add the Tap2iD SDK to your Xcode project using Swift Package Manager:
      https://github.com/CredenceID/Tap2iD-VerifierSDK-iOS.git
      ```
 3. **Specify Version**:
-   - Choose **Exact Version** and enter `2.3.0`.
+   - Choose **Exact Version** and enter `2.3.1`.
    - Pin exactly rather than by range: releases are immutable, so an exact pin makes the
      binary your app builds against reproducible.
 4. **Add to Target**:
